@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.binance.com https://fapi.binance.com wss://stream.binance.com:9443 wss://fstream.binance.com wss://stream.bybit.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:">
+<title>Stakan Radar</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">📡 Stakan Radar</div>
+  <label>Биржа
+    <select id="exchange">
+      <option value="binance-spot">Binance Спот</option>
+      <option value="binance-futures">Binance Фьючерсы</option>
+      <option value="bybit-spot">Bybit Спот</option>
+      <option value="bybit-futures">Bybit Фьючерсы</option>
+    </select>
+  </label>
+  <label>Монета
+    <input id="symbol" list="symbols" value="BTCUSDT" size="10" spellcheck="false">
+    <datalist id="symbols">
+      <option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>BNBUSDT</option>
+      <option>XRPUSDT</option><option>DOGEUSDT</option><option>TONUSDT</option><option>ADAUSDT</option>
+    </datalist>
+  </label>
+  <button id="connect" class="primary">Подключить</button>
+  <span id="status" class="status off">не подключено</span>
+  <div class="spacer"></div>
+  <button id="live" title="Пауза / вернуться к онлайну">⏸ Пауза</button>
+  <button id="save" title="Сохранить записанную историю в файл">💾 Сохранить запись</button>
+  <button id="open" title="Открыть ранее сохранённую запись">📂 Открыть запись</button>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+</header>
+
+<section class="stats">
+  <div><span>Цена</span><b id="price">—</b></div>
+  <div><span>Спред</span><b id="spread">—</b></div>
+  <div><span>Покупатели в стакане</span><b id="bidvol" class="buy">—</b></div>
+  <div><span>Продавцы в стакане</span><b id="askvol" class="sell">—</b></div>
+  <div class="gauge-box"><span>Дисбаланс</span>
+    <div class="gauge"><div id="gauge-fill"></div><i></i></div>
+    <b id="imb">—</b>
+  </div>
+  <div><span>Записано</span><b id="recorded">0 мин</b></div>
+</section>
+
+<main>
+  <div class="charts">
+    <div class="heat-wrap">
+      <canvas id="heat"></canvas>
+      <canvas id="dom"></canvas>
+      <div id="tip" class="tip" hidden></div>
+    </div>
+    <div class="imb-wrap"><canvas id="imbchart"></canvas></div>
+  </div>
+
+  <aside>
+    <details open>
+      <summary>Настройки</summary>
+      <label>Шаг цены (группировка)
+        <input id="step" type="text" value="авто" spellcheck="false">
+      </label>
+      <label>Глубина для дисбаланса, % от цены
+        <input id="depth" type="number" value="0.5" min="0.05" max="3" step="0.05">
+      </label>
+      <label>Порог сигнала дисбаланса, %
+        <input id="threshold" type="number" value="40" min="5" max="95" step="5">
+      </label>
+      <label>«Крупная заявка» — во сколько раз больше обычной
+        <input id="bigmult" type="number" value="6" min="2" max="50" step="1">
+      </label>
+      <label>Хранить историю, минут
+        <input id="keep" type="number" value="60" min="5" max="480" step="5">
+      </label>
+      <label class="row"><input id="sound" type="checkbox"> Звук при сигнале</label>
+    </details>
+
+    <h3>Крупные заявки <small>(плотности)</small></h3>
+    <table class="big"><thead><tr><th>Цена</th><th>Объём</th><th>До цены</th><th>Стоит</th></tr></thead>
+      <tbody id="biglist"></tbody></table>
+
+    <h3>Сигналы</h3>
+    <ul id="signals"></ul>
+
+    <details class="help">
+      <summary>Как пользоваться</summary>
+      <p>Слева — <b>тепловая карта</b> стакана: чем ярче полоса, тем больше заявок стоит на этой цене. Яркая горизонтальная линия — крупная заявка, которая держится долго.</p>
+      <p>Кружки — сделки: <span class="buy">зелёные</span> — покупки по рынку, <span class="sell">красные</span> — продажи. Чем больше кружок, тем крупнее сделка.</p>
+      <p>Внизу — <b>дисбаланс</b>: выше нуля — в стакане рядом с ценой больше покупателей, ниже — больше продавцов.</p>
+      <p>Колёсико мыши — приблизить по цене. Shift + колёсико — по времени. Перетаскивание — листать историю. Двойной клик — вернуться к онлайну.</p>
+      <p>Программа только показывает данные и не торгует. Это не финансовый совет.</p>
+    </details>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "name": "stakan-radar",
+  "productName": "Stakan Radar",
+  "version": "1.0.0",
+  "description": "Запись истории биржевого стакана, тепловая карта и поиск дисбаланса",
+  "main": "main.js",
+  "license": "MIT",
+  "author": "mihaildobr2011-a11y",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "22.3.27",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.stakanradar.app",
+    "productName": "Stakan Radar",
+    "files": ["main.js", "app/**/*", "package.json"],
+    "directories": { "output": "dist" },
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64", "ia32"] },
+        { "target": "portable", "arch": ["x64", "ia32"] }
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Stakan Radar",
+      "artifactName": "StakanRadar-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "StakanRadar-Portable-${version}.${ext}"
+    }
+  }
+}
